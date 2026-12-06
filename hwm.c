@@ -227,9 +227,44 @@ static size_t activemon(void) {
 
 /* the layout's window of the world */
 
+static int onscreen(int x, int y, int w, int h) {
+    ptrdiff_t i;
+
+    for (i = 0; i < arrlen(mons); i++)
+        if (x < mons[i].x + mons[i].w && x + w > mons[i].x && y < mons[i].y + mons[i].h && y + h > mons[i].y)
+            return 1;
+    return 0;
+}
+
+/* every request here is paid for by the X server once per animation frame:
+ * send only what changed, and nothing for windows that stay off every
+ * monitor while the strip glides (the final frame puts them in place) */
 static void xapply(Client *c, int x, int y, int w, int h, int bw) {
-    XSetWindowBorderWidth(dpy, c->win, (unsigned int)bw);
-    XMoveResizeWindow(dpy, c->win, x, y, (unsigned int)w, (unsigned int)h);
+    XWindowChanges wc = {.x = x, .y = y, .width = w, .height = h, .border_width = bw};
+    unsigned int mask = 0;
+    int tw = w + 2 * bw, th = h + 2 * bw;
+
+    if (c->shown.ok && wss[c->ws].animating && !onscreen(x, y, tw, th) &&
+        !onscreen(c->shown.x, c->shown.y, c->shown.w + 2 * c->shown.bw, c->shown.h + 2 * c->shown.bw))
+        return;
+    if (!c->shown.ok || c->shown.x != x)
+        mask |= CWX;
+    if (!c->shown.ok || c->shown.y != y)
+        mask |= CWY;
+    if (!c->shown.ok || c->shown.w != w)
+        mask |= CWWidth;
+    if (!c->shown.ok || c->shown.h != h)
+        mask |= CWHeight;
+    if (!c->shown.ok || c->shown.bw != bw)
+        mask |= CWBorderWidth;
+    if (mask)
+        XConfigureWindow(dpy, c->win, mask, &wc);
+    c->shown.x = x;
+    c->shown.y = y;
+    c->shown.w = w;
+    c->shown.h = h;
+    c->shown.bw = bw;
+    c->shown.ok = 1;
 }
 
 static void xraise(Client *c) { XRaiseWindow(dpy, c->win); }
@@ -399,6 +434,7 @@ static void adopt(Window w, int follow) {
         wantfocus = 0; /* notifications must not steal focus */
     c = manage(&t, follow);
     XSetWindowBorderWidth(dpy, w, borderpx);
+    c->shown.ok = 0;
     XSelectInput(dpy, w,
                  EnterWindowMask | FocusChangeMask | StructureNotifyMask);
     xdesktop(c);
@@ -998,8 +1034,7 @@ static void configurerequest(XEvent *e) {
         if (ev->value_mask & CWHeight)
             c->h = MAX(1, ev->height);
         if (c->ws == curws)
-            XMoveResizeWindow(dpy, c->win, c->x, c->y, (unsigned int)c->w,
-                              (unsigned int)c->h);
+            xapply(c, c->x, c->y, c->w, c->h, (int)borderpx);
         else
             sendconfigure(c);
     } else if (c) {
@@ -1357,7 +1392,7 @@ static void run(void) {
     XEvent ev;
     fd_set fds;
     struct timeval tv;
-    long timeout;
+    long timeout, now, lastframe = 0;
     int xfd = ConnectionNumber(dpy);
     int gfd = li ? libinput_get_fd(li) : -1;
 
@@ -1382,9 +1417,18 @@ static void run(void) {
         FD_SET(sfd, &fds);
         if (gfd >= 0)
             FD_SET(gfd, &fds);
+        /* one frame per refresh, however often events wake us: the windows
+         * moved by the last frame answer with a ConfigureNotify each */
         timeout = 1000;
-        if (animstep())
-            timeout = 1000 / 60;
+        if (animbusy()) {
+            now = nowms();
+            if (now - lastframe >= (long)(1000 / animhz)) {
+                lastframe = now;
+                animstep();
+            }
+            if (animbusy())
+                timeout = MAX(1, (long)(1000 / animhz) - (now - lastframe));
+        }
         XFlush(dpy); /* the last animation frame must not wait for an event */
         tv.tv_sec = timeout / 1000;
         tv.tv_usec = (timeout % 1000) * 1000;

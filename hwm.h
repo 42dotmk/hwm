@@ -45,6 +45,7 @@ void initconfig(void);
 extern const char col_focus[];
 extern const char col_unfocus[];
 extern const int focusfollowsmouse;
+extern const unsigned int animhz;
 extern const float
     gesturescale; /* three-finger swipe: scroll px per touchpad px */
 extern Key *keys;

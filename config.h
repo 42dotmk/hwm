@@ -13,6 +13,7 @@ const int focusfollowsmouse = 0; /* the window under the pointer takes focus;
                                     off, the pointer still picks the monitor */
 const unsigned int scrollanimms =
     200; /* scroll animation duration in ms; 0 disables */
+const unsigned int animhz = 60; /* animation frames per second: your refresh rate */
 
 /* layout */
 const float defwidth = 0.5f; /* width of new columns, fraction of screen */

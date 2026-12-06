@@ -661,6 +661,15 @@ void syncmon(size_t m) {
     }
 }
 
+int animbusy(void) {
+    ptrdiff_t i;
+
+    for (i = 0; i < arrlen(mons); i++)
+        if (mons[i].ws < nworkspaces && wss[mons[i].ws].animating)
+            return 1;
+    return 0;
+}
+
 int animstep(void) {
     ptrdiff_t i;
     int busy = 0;

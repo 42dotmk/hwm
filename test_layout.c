@@ -240,13 +240,13 @@ int main(void) {
         Arg half = {.f = +0.5f};
 
         scrollby(&half); /* begins at clk */
-        CHECK(curwsp()->animating && curwsp()->scroll == 500);
+        CHECK(curwsp()->animating && curwsp()->scroll == 500 && animbusy());
         CHECK(G(c).x == 6); /* nothing moved yet */
         clk += 100;
-        CHECK(animstep());
+        CHECK(animstep() && animbusy());
         CHECK(G(c).x == 6 - 437); /* 1 - (1-0.5)^3 = 0.875 of the way */
         clk += 100;
-        CHECK(!animstep());
+        CHECK(!animstep() && !animbusy());
         CHECK(G(c).x == -494 && !curwsp()->animating);
     }
     /* drags and swipes cut an animation short */

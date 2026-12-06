@@ -22,6 +22,9 @@ struct Client {
     int isfloating;
     size_t ws;
     char *app; /* WM_CLASS class, the identity placements are kept by */
+    struct {
+        int x, y, w, h, bw, ok;
+    } shown; /* the shell's: what the window system was last told */
 };
 
 struct Column {
@@ -96,6 +99,7 @@ void trackscroll(Workspace *ws, int target); /* 1:1: drags and swipes */
 void snapscroll(Workspace *ws); /* glide to the nearest column edge */
 void savelayout(Client *c);     /* placement memory */
 int animstep(void);             /* advance animations; nonzero while busy */
+int animbusy(void);             /* nonzero while a visible workspace animates */
 /* replace the monitor list (sorted left to right) with n geometries; px,py
  * is the pointer, which picks where a detached monitor's workspaces go */
 void setmons(const Monitor *geoms, size_t n, int px, int py);

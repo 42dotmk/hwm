@@ -74,6 +74,7 @@ static const char *playcmd[] = {"playerctl", "play-pause", NULL};
 static const char *nextcmd[] = {"playerctl", "next", NULL};
 static const char *prevcmd[] = {"playerctl", "previous", NULL};
 static const char *displaycmd[] = {"autorandr", "--change", NULL}; /* apply the profile matching the connected monitors */
+static const char *shotcmd[] = {"flameshot", "gui", NULL}; /* select a region, annotate, copy or save */
 
 static const Key basekeys[] = {
     /* modifier            key             function     argument  [description] */
@@ -140,6 +141,7 @@ static const Key basekeys[] = {
     {0, XF86XK_AudioNext, spawn, {.v = nextcmd}, "next track"},
     {0, XF86XK_AudioPrev, spawn, {.v = prevcmd}, "previous track"},
     {0, XF86XK_Display, spawn, {.v = displaycmd}, "re-detect displays (autorandr)"},
+    {0, XK_Print, spawn, {.v = shotcmd}, "screenshot (flameshot)"},
 };
 
 static const Button basebuttons[] = {

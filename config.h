@@ -73,7 +73,7 @@ static const char *bridowncmd[] = {"brightnessctl", "set", "10%-", NULL};
 static const char *playcmd[] = {"playerctl", "play-pause", NULL};
 static const char *nextcmd[] = {"playerctl", "next", NULL};
 static const char *prevcmd[] = {"playerctl", "previous", NULL};
-static const char *displaycmd[] = {"/home/halicea/tools/.venv/bin/autorandr", "--change", NULL}; /* apply the profile matching the connected monitors */
+static const char *displaycmd[] = {"autorandr", "--change", NULL}; /* apply the profile matching the connected monitors */
 
 static const Key basekeys[] = {
     /* modifier            key             function     argument  [description] */

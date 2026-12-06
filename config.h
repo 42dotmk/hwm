@@ -46,6 +46,7 @@ static const char *menucmd[] = {"hmenu", NULL};
 static const char *passcmd[] = {"hmenu", "pass", NULL};
 static const char *pkgcmd[] = {"hmenu", "xbps", NULL}; /* search/install packages */
 static const char *keyscmd[] = {"hmenu", "keys", NULL}; /* this list, as a cheat sheet */
+static const char *wificmd[] = {"hmenu", "wifi", NULL}; /* NetworkManager networks: connect / forget */
 static const char *switchercmd[] = {"hws", NULL};
 static const char *tmuxcmd[] = {"env",   "SDL_VIDEO_X11_WMCLASS=htmux", "hterm", "-e", "tmux",  "new-session", "-A",    "-s", "main",  NULL};
 static const char *mailcmd[] = { "env", "SDL_VIDEO_X11_WMCLASS=hmail", "hterm", "-e", "hed", "-c", "mail", NULL};
@@ -71,6 +72,7 @@ static const char *bridowncmd[] = {"brightnessctl", "set", "10%-", NULL};
 static const char *playcmd[] = {"playerctl", "play-pause", NULL};
 static const char *nextcmd[] = {"playerctl", "next", NULL};
 static const char *prevcmd[] = {"playerctl", "previous", NULL};
+static const char *displaycmd[] = {"/home/halicea/tools/.venv/bin/autorandr", "--change", NULL}; /* apply the profile matching the connected monitors */
 
 static const Key basekeys[] = {
     /* modifier            key             function     argument  [description] */
@@ -79,6 +81,7 @@ static const Key basekeys[] = {
     {MODKEY, XK_p, spawn, {.v = passcmd}, "password store"},
     {MODKEY, XK_i, spawn, {.v = pkgcmd}, "search / install packages"},
     {MODKEY, XK_slash, spawn, {.v = keyscmd}, "key bindings cheat sheet"},
+    {MODKEY, XK_w, spawn, {.v = wificmd}, "wifi networks"},
     {MODKEY, XK_Tab, spawn, {.v = switchercmd}, "workspace overview"},
     {MODKEY, XK_b, spawn, {.v = browsercmd}, "browser: history and web search"},
     {MODKEY | ShiftMask, XK_b, spawn, {.v = privatecmd}, "private browser window"},
@@ -96,6 +99,7 @@ static const Key basekeys[] = {
     {MODKEY, XK_z, spawn, {.v = traycmd}, "toggle the tray"},
     {MODKEY | ShiftMask, XK_z, spawn, {.v = trayinputcmd}, "tray input"},
     {MODKEY, XK_Escape, spawn, {.v = lockcmd}, "lock the screen"},
+    {MODKEY | ShiftMask, XK_d, spawn, {.v = displaycmd}, "re-detect displays (autorandr)"},
     {MODKEY, XK_q, killclient, {0}, "close the focused window"},
     {MODKEY | ShiftMask, XK_e, quit, {0}, "exit hwm"},
     {MODKEY | ShiftMask, XK_r, restart, {0}, "restart hwm"},
@@ -134,6 +138,7 @@ static const Key basekeys[] = {
     {0, XF86XK_AudioPlay, spawn, {.v = playcmd}, "play / pause"},
     {0, XF86XK_AudioNext, spawn, {.v = nextcmd}, "next track"},
     {0, XF86XK_AudioPrev, spawn, {.v = prevcmd}, "previous track"},
+    {0, XF86XK_Display, spawn, {.v = displaycmd}, "re-detect displays (autorandr)"},
 };
 
 static const Button basebuttons[] = {
